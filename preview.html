@@ -66,11 +66,16 @@
       border-radius: 32px;
     }
 
-    .phone.screen-off { background: #000; }
+    /* Realistic off-screen glass look under room light (matte charcoal-gray with faint sheen)
+       so the pure #000000 cutout pill remains clearly visible during verification */
+    .phone.screen-off {
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 38%, rgba(0, 0, 0, 0.08) 100%),
+        #2d3138;
+    }
     .phone.screen-off .wallpaper,
     .phone.screen-off .status-bar,
-    .phone.screen-off .home-ui,
-    .phone.screen-off .live-alert { opacity: 0; }
+    .phone.screen-off .home-ui { opacity: 0; }
 
     .wallpaper {
       position: absolute;
@@ -105,38 +110,6 @@
       gap: 6px;
       font-size: 12px;
     }
-
-    /* Simulated ColorOS 16 Built-in Live Alert underneath our pill */
-    .live-alert {
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 210px;
-      height: 34px;
-      border-radius: 17px;
-      background: #000;
-      z-index: 5;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 12px;
-      font-size: 12px;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
-      transition: opacity 0.25s ease, width 0.25s ease;
-    }
-
-    .live-alert.visible {
-      opacity: 1;
-      pointer-events: auto;
-      cursor: pointer;
-    }
-
-    .live-left { display: flex; align-items: center; gap: 6px; color: #fff; }
-    .live-right { color: var(--green); font-size: 11px; }
 
     /* Simulated Physical Camera Hole */
     .camera-hole {
@@ -276,18 +249,12 @@
 </head>
 <body>
   <div class="phone-wrap">
-    <div class="badge">OPPO Reno 15c • Pure Cutout + Built-in Live Alerts</div>
+    <div class="badge">OPPO Reno 15c • Always-On Cutout Pill</div>
     <div class="phone" id="phone">
       <div class="wallpaper"></div>
       <div class="status-bar">
         <span>11:48</span>
         <div class="status-right"><span>5G</span><span>WiFi</span><span>84%</span></div>
-      </div>
-
-      <!-- Built-in ColorOS 16 Live Alert simulated underneath our overlay -->
-      <div class="live-alert" id="liveAlert" title="Simulated built-in ColorOS Live Alert (taps pass through)">
-        <div class="live-left">🎵</div>
-        <div class="live-right">● 2:14</div>
       </div>
 
       <!-- Our static pure-black #000000 overlay (touch pass-through) -->
@@ -308,7 +275,7 @@
       </div>
     </div>
     <div class="hint" id="hint">
-      Our APK draws only the static pure-black cutout with full touch pass-through to your phone's built-in Live Alerts.
+      Static pure-black pill sitting cleanly over the device's existing camera hole-punch.
     </div>
   </div>
 
@@ -348,7 +315,6 @@
     <div class="card">
       <h2>Overlay &amp; Compatibility Check</h2>
       <label class="toggle"><span>Enable always-on cutout pill</span><input type="checkbox" id="tgOn" checked /></label>
-      <label class="toggle"><span>Simulate ColorOS 16 Live Alert behind pill</span><input type="checkbox" id="tgLive" /></label>
       <label class="toggle"><span>Highlight physical camera hole</span><input type="checkbox" id="tgHole" /></label>
       <label class="toggle"><span>Landscape auto-hide test</span><input type="checkbox" id="tgLand" /></label>
       <label class="toggle"><span>Screen off (AMOLED zero-power black)</span><input type="checkbox" id="tgOff" /></label>
@@ -358,9 +324,7 @@
   <script>
     const phone = document.getElementById("phone");
     const pill = document.getElementById("pill");
-    const liveAlert = document.getElementById("liveAlert");
     const cameraHole = document.getElementById("cameraHole");
-    const hint = document.getElementById("hint");
 
     const slW = document.getElementById("slW");
     const slH = document.getElementById("slH");
@@ -369,7 +333,6 @@
     const slR = document.getElementById("slR");
 
     const tgOn = document.getElementById("tgOn");
-    const tgLive = document.getElementById("tgLive");
     const tgHole = document.getElementById("tgHole");
     const tgLand = document.getElementById("tgLand");
     const tgOff = document.getElementById("tgOff");
@@ -390,7 +353,6 @@
       phone.classList.toggle("landscape", tgLand.checked);
       phone.classList.toggle("screen-off", tgOff.checked);
       cameraHole.classList.toggle("outlined", tgHole.checked);
-      liveAlert.classList.toggle("visible", tgLive.checked && !tgLand.checked);
 
       pill.classList.toggle("hidden", !tgOn.checked || tgLand.checked);
       pill.style.width = w + "px";
@@ -400,12 +362,8 @@
       pill.style.transform = `translateX(calc(-50% + ${x}px))`;
     }
 
-    liveAlert.addEventListener("click", () => {
-      hint.textContent = "Tap passed straight through our black cutout to ColorOS 16 Live Alert!";
-    });
-
     [slW, slH, slY, slX, slR].forEach((el) => el.addEventListener("input", render));
-    [tgOn, tgLive, tgHole, tgLand, tgOff].forEach((el) => el.addEventListener("change", render));
+    [tgOn, tgHole, tgLand, tgOff].forEach((el) => el.addEventListener("change", render));
 
     render();
   </script>
