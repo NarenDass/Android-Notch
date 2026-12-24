@@ -26,11 +26,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Always-on iPhone-style cutout pill • Ultra-low battery"
+            android:text="Always-on black cutout pill • Pairs with built-in Live Alerts • Near-zero battery"
             android:textColor="@color/text_secondary"
             android:textSize="13sp" />
 
-        <!-- Status & Master Switch Card -->
+        <!-- Status & Mode Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,7 +49,7 @@
                     android:id="@+id/switchEnabled"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Enable Dynamic Island"
+                    android:text="Always-On Cutout Pill"
                     android:textColor="@color/text_primary"
                     android:textSize="16sp" />
 
@@ -62,13 +62,23 @@
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnTestNotification"
-                    style="@style/Widget.Material3.Button.TonalButton"
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchHideLandscape"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Preview Island Alert" />
+                    android:layout_marginTop="6dp"
+                    android:checked="true"
+                    android:text="Auto-hide in landscape mode"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="All taps pass straight through to your phone's built-in Live Alerts. No notification access, no animations, no internet."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -102,14 +112,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="Grant Display Over Other Apps" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/btnGrantNotification"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:text="Grant Notification Access" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGrantAccessibility"
@@ -164,7 +166,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:text="Width: 126dp"
+                    android:text="Width: 112dp"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp" />
 
@@ -173,8 +175,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:stepSize="1"
-                    android:value="126"
-                    android:valueFrom="80"
+                    android:value="112"
+                    android:valueFrom="72"
                     android:valueTo="220" />
 
                 <TextView
@@ -244,96 +246,6 @@
                     android:value="17"
                     android:valueFrom="10"
                     android:valueTo="32" />
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Features & Battery Card -->
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            app:cardBackgroundColor="@color/card_dark"
-            app:cardCornerRadius="18dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Features &amp; Battery Saver"
-                    android:textColor="@color/text_primary"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchAlwaysIdle"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:checked="true"
-                    android:text="Always show black cutout pill"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchFixedNotch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Fixed notch size (no auto-expand; tap to expand)"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchNotifications"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Incoming notifications"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchMedia"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Music &amp; media playback"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchCharging"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Charging popup"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchHideLandscape"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="true"
-                    android:text="Auto-hide in landscape mode"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
-                <com.google.android.material.materialswitch.MaterialSwitch
-                    android:id="@+id/switchMediaBars"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:checked="false"
-                    android:text="Animated music bars (uses slightly more battery)"
-                    android:textColor="@color/text_primary"
-                    android:textSize="14sp" />
-
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

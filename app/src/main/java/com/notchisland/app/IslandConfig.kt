@@ -8,20 +8,14 @@ import android.view.WindowInsets
 import kotlin.math.roundToInt
 
 /**
- * Persistent calibration and feature configuration stored in SharedPreferences.
- * All dimensions are saved in dp so calibration survives density/scaling changes.
+ * Persistent cutout-pill calibration stored in SharedPreferences.
+ * All dimensions are stored in dp so alignment survives display scaling changes.
  */
 data class IslandConfig(
     val enabled: Boolean = true,
     val useAccessibilityOverlay: Boolean = false,
-    val showAlwaysIdle: Boolean = true,
-    val showNotifications: Boolean = true,
-    val showMedia: Boolean = true,
-    val showCharging: Boolean = true,
     val hideInLandscape: Boolean = true,
-    val enableMediaBarsAnimation: Boolean = false, // Off by default for lowest battery usage
-    val fixedNotchSize: Boolean = true, // Keep exact idle size; show event icon/status inside the notch
-    val widthDp: Int = 126,
+    val widthDp: Int = 112,
     val heightDp: Int = 34,
     val offsetXDp: Int = 0,
     val offsetYDp: Int = 8,
@@ -38,13 +32,7 @@ data class IslandConfig(
 
         private const val KEY_ENABLED = "enabled"
         private const val KEY_USE_A11Y = "use_accessibility_overlay"
-        private const val KEY_ALWAYS_IDLE = "show_always_idle"
-        private const val KEY_NOTIFICATIONS = "show_notifications"
-        private const val KEY_MEDIA = "show_media"
-        private const val KEY_CHARGING = "show_charging"
         private const val KEY_HIDE_LANDSCAPE = "hide_in_landscape"
-        private const val KEY_MEDIA_BARS = "enable_media_bars_animation"
-        private const val KEY_FIXED_NOTCH = "fixed_notch_size"
         private const val KEY_WIDTH = "width_dp"
         private const val KEY_HEIGHT = "height_dp"
         private const val KEY_OFFSET_X = "offset_x_dp"
@@ -59,14 +47,8 @@ data class IslandConfig(
             return IslandConfig(
                 enabled = p.getBoolean(KEY_ENABLED, true),
                 useAccessibilityOverlay = p.getBoolean(KEY_USE_A11Y, false),
-                showAlwaysIdle = p.getBoolean(KEY_ALWAYS_IDLE, true),
-                showNotifications = p.getBoolean(KEY_NOTIFICATIONS, true),
-                showMedia = p.getBoolean(KEY_MEDIA, true),
-                showCharging = p.getBoolean(KEY_CHARGING, true),
                 hideInLandscape = p.getBoolean(KEY_HIDE_LANDSCAPE, true),
-                enableMediaBarsAnimation = p.getBoolean(KEY_MEDIA_BARS, false),
-                fixedNotchSize = p.getBoolean(KEY_FIXED_NOTCH, true),
-                widthDp = p.getInt(KEY_WIDTH, 126),
+                widthDp = p.getInt(KEY_WIDTH, 112),
                 heightDp = p.getInt(KEY_HEIGHT, 34),
                 offsetXDp = p.getInt(KEY_OFFSET_X, 0),
                 offsetYDp = p.getInt(KEY_OFFSET_Y, 8),
@@ -78,13 +60,7 @@ data class IslandConfig(
             prefs(context).edit()
                 .putBoolean(KEY_ENABLED, config.enabled)
                 .putBoolean(KEY_USE_A11Y, config.useAccessibilityOverlay)
-                .putBoolean(KEY_ALWAYS_IDLE, config.showAlwaysIdle)
-                .putBoolean(KEY_NOTIFICATIONS, config.showNotifications)
-                .putBoolean(KEY_MEDIA, config.showMedia)
-                .putBoolean(KEY_CHARGING, config.showCharging)
                 .putBoolean(KEY_HIDE_LANDSCAPE, config.hideInLandscape)
-                .putBoolean(KEY_MEDIA_BARS, config.enableMediaBarsAnimation)
-                .putBoolean(KEY_FIXED_NOTCH, config.fixedNotchSize)
                 .putInt(KEY_WIDTH, config.widthDp)
                 .putInt(KEY_HEIGHT, config.heightDp)
                 .putInt(KEY_OFFSET_X, config.offsetXDp)
@@ -96,7 +72,7 @@ data class IslandConfig(
 
         /**
          * Reads the hardware camera cutout via WindowInsets.displayCutout (API 28+)
-         * and returns recommended iPhone-pill dimensions centered over the cutout.
+         * and returns centered iPhone-style pill dimensions around the camera hole.
          */
         fun detectFromCutout(context: Context, insets: WindowInsets?): IslandConfig? {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || insets == null) return null
@@ -113,9 +89,9 @@ data class IslandConfig(
             val screenCenterX = dm.widthPixels / 2f
             val cutoutCenterX = topRect.exactCenterX()
 
-            // Expand slightly beyond the physical camera hole so it reads as an iPhone-style pill.
-            val paddedWidthPx = topRect.width() + dpToPx(context, 48)
-            val widthDp = pxToDp(context, paddedWidthPx).coerceIn(80, 220)
+            // Expand symmetrically around the hole-punch so it looks like a pill cutout.
+            val paddedWidthPx = topRect.width() + dpToPx(context, 60)
+            val widthDp = pxToDp(context, paddedWidthPx).coerceIn(72, 220)
             val heightDp = pxToDp(context, topRect.height()).coerceIn(24, 56)
             val offsetXDp = pxToDp(context, (cutoutCenterX - screenCenterX).roundToInt())
                 .coerceIn(-160, 160)

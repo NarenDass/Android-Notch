@@ -11,14 +11,13 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.google.android.material.slider.Slider
 import com.notchisland.app.databinding.ActivityMainBinding
 
 /**
- * Clean dark-themed setup and live camera-cutout calibration screen.
- * Only runs while open; closes completely with zero background footprint.
+ * Minimal setup and live cutout calibration UI.
+ * Works alongside your phone's built-in Live Alerts with full touch pass-through.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -51,17 +50,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun bindControls() {
-        // Permission buttons
         binding.btnGrantOverlay.setOnClickListener {
             val intent = Intent(
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:$packageName")
             )
             startActivity(intent)
-        }
-
-        binding.btnGrantNotification.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
         binding.btnGrantAccessibility.setOnClickListener {
@@ -82,12 +76,11 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Auto-detect cutout button
         binding.btnAutoDetectCutout.setOnClickListener {
             val detected = IslandConfig.detectFromCutout(this, window.decorView.rootWindowInsets)
             if (detected != null) {
                 config = detected
-                saveAndSync()
+                saveAndSync(restartService = false)
                 renderConfigToUi()
                 Toast.makeText(
                     this,
@@ -97,27 +90,12 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "No hardware cutout detected. Use the sliders below to fit your screen.",
+                    "No hardware cutout detected. Adjust the sliders below to fit your camera hole.",
                     Toast.LENGTH_LONG
                 ).show()
             }
         }
 
-        binding.btnTestNotification.setOnClickListener {
-            IslandEventBus.updateState(
-                IslandState.Notification(
-                    key = "preview_test",
-                    packageName = packageName,
-                    appName = getString(R.string.app_name),
-                    title = "Dynamic Island Ready",
-                    text = "Tap to open, long-press to expand, swipe up to dismiss.",
-                    icon = null,
-                    contentIntent = null
-                )
-            )
-        }
-
-        // Toggles
         binding.switchEnabled.setOnCheckedChangeListener { _, checked ->
             if (updatingUi) return@setOnCheckedChangeListener
             if (checked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
@@ -137,55 +115,18 @@ class MainActivity : AppCompatActivity() {
             if (checked && !IslandEventBus.isAccessibilityOverlayActive) {
                 Toast.makeText(
                     this,
-                    "Enable Notch Island in Accessibility settings to activate this mode.",
+                    "Enable Notch Island Overlay in Accessibility settings to activate this mode.",
                     Toast.LENGTH_LONG
                 ).show()
             }
         }
 
-        binding.switchAlwaysIdle.setOnCheckedChangeListener { _, checked ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            config = config.copy(showAlwaysIdle = checked)
-            saveAndSync()
-        }
-
-        binding.switchFixedNotch.setOnCheckedChangeListener { _, checked ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            config = config.copy(fixedNotchSize = checked)
-            saveAndSync(restartService = false)
-        }
-
-        binding.switchNotifications.setOnCheckedChangeListener { _, checked ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            config = config.copy(showNotifications = checked)
-            saveAndSync()
-        }
-
-        binding.switchMedia.setOnCheckedChangeListener { _, checked ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            config = config.copy(showMedia = checked)
-            saveAndSync()
-        }
-
-        binding.switchCharging.setOnCheckedChangeListener { _, checked ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            config = config.copy(showCharging = checked)
-            saveAndSync()
-        }
-
         binding.switchHideLandscape.setOnCheckedChangeListener { _, checked ->
             if (updatingUi) return@setOnCheckedChangeListener
             config = config.copy(hideInLandscape = checked)
-            saveAndSync()
+            saveAndSync(restartService = false)
         }
 
-        binding.switchMediaBars.setOnCheckedChangeListener { _, checked ->
-            if (updatingUi) return@setOnCheckedChangeListener
-            config = config.copy(enableMediaBarsAnimation = checked)
-            saveAndSync()
-        }
-
-        // Calibration sliders
         setupSlider(binding.sliderWidth) { value ->
             config = config.copy(widthDp = value)
             binding.labelWidth.text = "Width: ${value}dp"
@@ -224,15 +165,9 @@ class MainActivity : AppCompatActivity() {
         updatingUi = true
         binding.switchEnabled.isChecked = config.enabled
         binding.switchAccessibilityMode.isChecked = config.useAccessibilityOverlay
-        binding.switchAlwaysIdle.isChecked = config.showAlwaysIdle
-        binding.switchFixedNotch.isChecked = config.fixedNotchSize
-        binding.switchNotifications.isChecked = config.showNotifications
-        binding.switchMedia.isChecked = config.showMedia
-        binding.switchCharging.isChecked = config.showCharging
         binding.switchHideLandscape.isChecked = config.hideInLandscape
-        binding.switchMediaBars.isChecked = config.enableMediaBarsAnimation
 
-        binding.sliderWidth.value = config.widthDp.toFloat().coerceIn(80f, 220f)
+        binding.sliderWidth.value = config.widthDp.toFloat().coerceIn(72f, 220f)
         binding.labelWidth.text = "Width: ${config.widthDp}dp"
 
         binding.sliderHeight.value = config.heightDp.toFloat().coerceIn(24f, 56f)
@@ -251,16 +186,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshPermissionStatus() {
         val overlayOk = Settings.canDrawOverlays(this)
-        val notifOk = NotificationManagerCompat.getEnabledListenerPackages(this)
-            .contains(packageName)
         val a11yOk = IslandEventBus.isAccessibilityOverlayActive
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)
 
         binding.btnGrantOverlay.text =
             if (overlayOk) "Overlay Permission: Granted" else "Grant Display Over Other Apps"
-        binding.btnGrantNotification.text =
-            if (notifOk) "Notification Access: Granted" else "Grant Notification Access"
         binding.btnGrantAccessibility.text =
             if (a11yOk) "Accessibility Overlay: Active" else "Enable Accessibility Overlay (Optional)"
         binding.btnBatterySettings.text =

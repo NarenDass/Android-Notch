@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Notch Island</string>
-    <string name="notification_listener_label">Notch Island Listener</string>
     <string name="accessibility_service_label">Notch Island Overlay</string>
-    <string name="accessibility_service_description">Displays an always-on black cutout pill over the status bar and lock screen. Does not read screen content or track accessibility events.</string>
+    <string name="accessibility_service_description">Shows a static pure-black always-on cutout pill over the status bar and lock screen with full touch pass-through. Does not read screen content or track events.</string>
 </resources>

@@ -9,10 +9,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Restart island automatically after reboot if enabled -->
+    <!-- Restart cutout pill automatically after reboot if enabled -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
-    <!-- Intentionally NO INTERNET permission and NO WAKE_LOCK permission for privacy and battery savings -->
+    <!-- Zero INTERNET, zero WAKE_LOCK, zero Notification Access needed -->
 
     <application
         android:allowBackup="true"
@@ -40,10 +40,10 @@
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Always-on cutout pill overlay displaying notifications, media controls, and charging alerts" />
+                android:value="Static pure-black always-on camera cutout pill overlay with full touch pass-through" />
         </service>
 
-        <!-- Optional Accessibility overlay mode (stays above status bar & lock screen with zero event scraping) -->
+        <!-- Optional Accessibility overlay mode (stays above status bar & lock screen, zero event tracking) -->
         <service
             android:name=".IslandAccessibilityService"
             android:enabled="true"
@@ -56,18 +56,6 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
-        </service>
-
-        <!-- Event-driven notification & media session listener -->
-        <service
-            android:name=".IslandNotificationListener"
-            android:enabled="true"
-            android:exported="true"
-            android:label="@string/notification_listener_label"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
         </service>
 
         <receiver
