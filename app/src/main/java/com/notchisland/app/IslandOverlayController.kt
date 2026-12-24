@@ -126,7 +126,7 @@ class IslandOverlayController(
                 override fun onDown(e: MotionEvent): Boolean = true
 
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                    if (state is IslandState.Idle) return false
+                    if (!canExpand(state)) return false
                     if (isExpanded) {
                         openCurrentIntent()
                         collapse()
@@ -137,7 +137,7 @@ class IslandOverlayController(
                 }
 
                 override fun onLongPress(e: MotionEvent) {
-                    if (state is IslandState.Idle) return
+                    if (!canExpand(state)) return
                     if (isExpanded) collapse() else expand()
                 }
             }
@@ -225,7 +225,7 @@ class IslandOverlayController(
             this.state = state
             mainHandler.removeCallbacks(autoCollapseRunnable)
 
-            if (state is IslandState.Idle) {
+            if (!canExpand(state)) {
                 isExpanded = false
             }
 
@@ -245,8 +245,11 @@ class IslandOverlayController(
         }
     }
 
+    private fun canExpand(s: IslandState): Boolean =
+        s is IslandState.Media || s is IslandState.Notification
+
     private fun expand() {
-        if (state is IslandState.Idle) return
+        if (!canExpand(state)) return
         isExpanded = true
         mainHandler.removeCallbacks(autoCollapseRunnable)
         applyVisibilityAndGeometry(animate = true)
@@ -342,8 +345,8 @@ class IslandOverlayController(
         val dm = context.resources.displayMetrics
         val maxScreenW = dm.widthPixels - IslandConfig.dpToPx(context, 36)
 
-        // Expanded card opens only when user manually taps/long-presses.
-        if (isExpanded && state !is IslandState.Idle) {
+        // Expanded card opens only for expandable app events (Media & Notifications).
+        if (isExpanded && canExpand(state)) {
             return when (state) {
                 is IslandState.Media -> {
                     val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 308))
@@ -352,10 +355,6 @@ class IslandOverlayController(
                 is IslandState.Notification -> {
                     val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 296))
                     Triple(w, IslandConfig.dpToPx(context, 114), dpF(26))
-                }
-                is IslandState.Charging -> {
-                    val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 230))
-                    Triple(w, IslandConfig.dpToPx(context, 88), dpF(24))
                 }
                 else -> Triple(
                     config.widthPx(context),

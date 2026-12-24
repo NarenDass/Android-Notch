@@ -305,7 +305,8 @@ class IslandPillView(
 
     fun render(state: IslandState, expanded: Boolean) {
         currentState = state
-        isExpanded = expanded && state !is IslandState.Idle
+        val expandable = state is IslandState.Media || state is IslandState.Notification
+        isExpanded = expanded && expandable
 
         if (isExpanded) {
             compactRow.visibility = View.GONE
@@ -406,13 +407,7 @@ class IslandPillView(
                     updateMediaProgress(state)
                 }
             }
-            is IslandState.Charging -> {
-                expandedIcon.setImageResource(R.drawable.ic_battery_charging)
-                expandedTitle.text = if (state.isCharging) "Charging" else "Battery"
-                expandedSubtitle.text = "${state.levelPercent}%"
-                mediaProgress.visibility = View.VISIBLE
-                mediaProgress.progress = (state.levelPercent.coerceIn(0, 100) * 10)
-            }
+            is IslandState.Charging -> Unit
         }
     }
 
