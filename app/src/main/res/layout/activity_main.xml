@@ -285,7 +285,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:checked="true"
-                    android:text="Fixed notch size (show icons inside idle pill, no expanding)"
+                    android:text="Fixed notch size (no auto-expand; tap to expand)"
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
