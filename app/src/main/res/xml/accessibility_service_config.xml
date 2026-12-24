@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Subscribes to ZERO accessibility events and disables window content retrieval.
+  This guarantees Android never wakes the service during scrolling/typing in other apps,
+  keeping battery drain near zero while still allowing TYPE_ACCESSIBILITY_OVERLAY.
+-->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:canPerformGestures="false"
+    android:canRetrieveWindowContent="false"
+    android:description="@string/accessibility_service_description"
+    android:notificationTimeout="1000" />

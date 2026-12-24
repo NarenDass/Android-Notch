@@ -1,0 +1,60 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android 35 SDK & build-tools
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk NotchIsland-debug.apk
+
+      - name: Upload APK as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotchIsland-APK
+          path: NotchIsland-debug.apk
+          retention-days: 30
+
+      - name: Publish direct-download Release APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Notch Island APK (Latest Build)
+          body: |
+            Direct APK download for Android (tuned for **OPPO Reno 15c / ColorOS 16**).
+
+            Download `NotchIsland-debug.apk` directly on your phone and tap to install.
+            See README.md for the one-time **Allow restricted settings** & battery steps on ColorOS 16.
+          files: NotchIsland-debug.apk
+          make_latest: "true"
