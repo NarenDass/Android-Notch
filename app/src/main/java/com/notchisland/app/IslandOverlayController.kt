@@ -127,6 +127,16 @@ class IslandOverlayController(
 
                 override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
                     if (state is IslandState.Idle) return false
+                    if (config.fixedNotchSize) {
+                        // Fixed notch mode: never expand—tap acts directly on the event
+                        when (state) {
+                            is IslandState.Media -> {
+                                IslandEventBus.dispatchMediaAction(IslandEventBus.MediaAction.PLAY_PAUSE)
+                            }
+                            else -> openCurrentIntent()
+                        }
+                        return true
+                    }
                     if (isExpanded) {
                         openCurrentIntent()
                         collapse()
@@ -138,6 +148,10 @@ class IslandOverlayController(
 
                 override fun onLongPress(e: MotionEvent) {
                     if (state is IslandState.Idle) return
+                    if (config.fixedNotchSize) {
+                        openCurrentIntent()
+                        return
+                    }
                     if (isExpanded) collapse() else expand()
                 }
             }
@@ -214,6 +228,9 @@ class IslandOverlayController(
     override fun onConfigChanged(config: IslandConfig) {
         mainHandler.post {
             this.config = config
+            if (config.fixedNotchSize) {
+                isExpanded = false
+            }
             pillView.setEnableMediaBarsAnimation(config.enableMediaBarsAnimation)
             applyVisibilityAndGeometry(animate = false)
         }
@@ -240,13 +257,13 @@ class IslandOverlayController(
                 else -> Unit
             }
 
-            val animate = prev != state && powerManager.isInteractive
+            val animate = !config.fixedNotchSize && prev != state && powerManager.isInteractive
             applyVisibilityAndGeometry(animate = animate)
         }
     }
 
     private fun expand() {
-        if (state is IslandState.Idle) return
+        if (config.fixedNotchSize || state is IslandState.Idle) return
         isExpanded = true
         mainHandler.removeCallbacks(autoCollapseRunnable)
         applyVisibilityAndGeometry(animate = true)
@@ -342,6 +359,15 @@ class IslandOverlayController(
         val dm = context.resources.displayMetrics
         val maxScreenW = dm.widthPixels - IslandConfig.dpToPx(context, 36)
 
+        // Default fixed-notch mode: never resize or expand—show event icons inside the exact idle pill.
+        if (config.fixedNotchSize || state is IslandState.Idle) {
+            return Triple(
+                config.widthPx(context),
+                config.heightPx(context),
+                config.cornerRadiusPx(context)
+            )
+        }
+
         return when {
             isExpanded && state is IslandState.Media -> {
                 val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 308))
@@ -355,16 +381,12 @@ class IslandOverlayController(
                 val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 230))
                 Triple(w, IslandConfig.dpToPx(context, 88), dpF(24))
             }
-            state is IslandState.Idle -> {
-                Triple(config.widthPx(context), config.heightPx(context), config.cornerRadiusPx(context))
-            }
             else -> {
-                // Compact split pill wider than the idle cutout
-                val compactW = (config.widthPx(context) + IslandConfig.dpToPx(context, 64))
-                    .coerceAtMost(maxScreenW)
-                val compactH = (config.heightPx(context) + IslandConfig.dpToPx(context, 4))
-                    .coerceAtMost(IslandConfig.dpToPx(context, 42))
-                Triple(compactW, compactH, compactH / 2f)
+                Triple(
+                    config.widthPx(context),
+                    config.heightPx(context),
+                    config.cornerRadiusPx(context)
+                )
             }
         }
     }

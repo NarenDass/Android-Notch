@@ -149,6 +149,12 @@ class MainActivity : AppCompatActivity() {
             saveAndSync()
         }
 
+        binding.switchFixedNotch.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            config = config.copy(fixedNotchSize = checked)
+            saveAndSync(restartService = false)
+        }
+
         binding.switchNotifications.setOnCheckedChangeListener { _, checked ->
             if (updatingUi) return@setOnCheckedChangeListener
             config = config.copy(showNotifications = checked)
@@ -219,6 +225,7 @@ class MainActivity : AppCompatActivity() {
         binding.switchEnabled.isChecked = config.enabled
         binding.switchAccessibilityMode.isChecked = config.useAccessibilityOverlay
         binding.switchAlwaysIdle.isChecked = config.showAlwaysIdle
+        binding.switchFixedNotch.isChecked = config.fixedNotchSize
         binding.switchNotifications.isChecked = config.showNotifications
         binding.switchMedia.isChecked = config.showMedia
         binding.switchCharging.isChecked = config.showCharging

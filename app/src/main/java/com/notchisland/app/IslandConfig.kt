@@ -20,6 +20,7 @@ data class IslandConfig(
     val showCharging: Boolean = true,
     val hideInLandscape: Boolean = true,
     val enableMediaBarsAnimation: Boolean = false, // Off by default for lowest battery usage
+    val fixedNotchSize: Boolean = true, // Keep exact idle size; show event icon/status inside the notch
     val widthDp: Int = 126,
     val heightDp: Int = 34,
     val offsetXDp: Int = 0,
@@ -43,6 +44,7 @@ data class IslandConfig(
         private const val KEY_CHARGING = "show_charging"
         private const val KEY_HIDE_LANDSCAPE = "hide_in_landscape"
         private const val KEY_MEDIA_BARS = "enable_media_bars_animation"
+        private const val KEY_FIXED_NOTCH = "fixed_notch_size"
         private const val KEY_WIDTH = "width_dp"
         private const val KEY_HEIGHT = "height_dp"
         private const val KEY_OFFSET_X = "offset_x_dp"
@@ -63,6 +65,7 @@ data class IslandConfig(
                 showCharging = p.getBoolean(KEY_CHARGING, true),
                 hideInLandscape = p.getBoolean(KEY_HIDE_LANDSCAPE, true),
                 enableMediaBarsAnimation = p.getBoolean(KEY_MEDIA_BARS, false),
+                fixedNotchSize = p.getBoolean(KEY_FIXED_NOTCH, true),
                 widthDp = p.getInt(KEY_WIDTH, 126),
                 heightDp = p.getInt(KEY_HEIGHT, 34),
                 offsetXDp = p.getInt(KEY_OFFSET_X, 0),
@@ -81,6 +84,7 @@ data class IslandConfig(
                 .putBoolean(KEY_CHARGING, config.showCharging)
                 .putBoolean(KEY_HIDE_LANDSCAPE, config.hideInLandscape)
                 .putBoolean(KEY_MEDIA_BARS, config.enableMediaBarsAnimation)
+                .putBoolean(KEY_FIXED_NOTCH, config.fixedNotchSize)
                 .putInt(KEY_WIDTH, config.widthDp)
                 .putInt(KEY_HEIGHT, config.heightDp)
                 .putInt(KEY_OFFSET_X, config.offsetXDp)

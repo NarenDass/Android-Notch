@@ -49,11 +49,11 @@ class IslandPillView(
         cornerRadius = dp(16).toFloat()
     }
 
-    // Compact row: left icon + right indicator (hidden when Idle)
+    // Compact row: left icon | center camera cutout gap | right indicator (hidden when Idle)
     private val compactRow = LinearLayout(context).apply {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(10), 0, dp(10), 0)
+        setPadding(dp(9), 0, dp(9), 0)
         visibility = View.GONE
     }
 
@@ -64,7 +64,7 @@ class IslandPillView(
 
     private val compactRightText = TextView(context).apply {
         setTextColor(Color.parseColor("#30D158"))
-        textSize = 11f
+        textSize = 10.5f
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         maxLines = 1
         visibility = View.GONE
@@ -75,7 +75,9 @@ class IslandPillView(
             shape = GradientDrawable.OVAL
             setColor(Color.parseColor("#0A84FF"))
         }
-        layoutParams = LinearLayout.LayoutParams(dp(7), dp(7))
+        layoutParams = LinearLayout.LayoutParams(dp(7), dp(7)).apply {
+            rightMargin = dp(4)
+        }
     }
 
     private val compactBarsContainer = LinearLayout(context).apply {
@@ -247,7 +249,11 @@ class IslandPillView(
         }
 
         val spacer = View(context).apply {
-            layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, 1, 1f).apply {
+                // Keep a clear gap for the center hole-punch lens
+                leftMargin = dp(4)
+                rightMargin = dp(4)
+            }
         }
         compactRow.addView(compactLeftIcon)
         compactRow.addView(spacer)
