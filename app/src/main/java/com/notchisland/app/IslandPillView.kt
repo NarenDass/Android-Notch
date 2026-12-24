@@ -100,7 +100,7 @@ class IslandPillView(
     private val expandedContainer = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(18), dp(14), dp(18), dp(14))
+        setPadding(dp(16), dp(12), dp(16), dp(12))
         visibility = View.GONE
         alpha = 0f
     }

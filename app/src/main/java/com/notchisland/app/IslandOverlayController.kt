@@ -340,28 +340,30 @@ class IslandOverlayController(
 
     private fun computeTargetGeometry(): Triple<Int, Int, Float> {
         val dm = context.resources.displayMetrics
-        val maxExpandedW = (dm.widthPixels - IslandConfig.dpToPx(context, 28))
-            .coerceAtMost(IslandConfig.dpToPx(context, 360))
+        val maxScreenW = dm.widthPixels - IslandConfig.dpToPx(context, 36)
 
         return when {
             isExpanded && state is IslandState.Media -> {
-                Triple(maxExpandedW, IslandConfig.dpToPx(context, 148), dpF(30))
+                val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 308))
+                Triple(w, IslandConfig.dpToPx(context, 136), dpF(28))
             }
             isExpanded && state is IslandState.Notification -> {
-                Triple(maxExpandedW, IslandConfig.dpToPx(context, 128), dpF(28))
+                val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 296))
+                Triple(w, IslandConfig.dpToPx(context, 114), dpF(26))
             }
             isExpanded && state is IslandState.Charging -> {
-                Triple(maxExpandedW.coerceAtMost(IslandConfig.dpToPx(context, 280)), IslandConfig.dpToPx(context, 92), dpF(26))
+                val w = maxScreenW.coerceAtMost(IslandConfig.dpToPx(context, 230))
+                Triple(w, IslandConfig.dpToPx(context, 88), dpF(24))
             }
             state is IslandState.Idle -> {
                 Triple(config.widthPx(context), config.heightPx(context), config.cornerRadiusPx(context))
             }
             else -> {
-                // Compact split pill wider than the camera cutout
-                val compactW = (config.widthPx(context) + IslandConfig.dpToPx(context, 72))
-                    .coerceAtMost(maxExpandedW)
-                val compactH = (config.heightPx(context) + IslandConfig.dpToPx(context, 6))
-                    .coerceAtMost(IslandConfig.dpToPx(context, 44))
+                // Compact split pill wider than the idle cutout
+                val compactW = (config.widthPx(context) + IslandConfig.dpToPx(context, 64))
+                    .coerceAtMost(maxScreenW)
+                val compactH = (config.heightPx(context) + IslandConfig.dpToPx(context, 4))
+                    .coerceAtMost(IslandConfig.dpToPx(context, 42))
                 Triple(compactW, compactH, compactH / 2f)
             }
         }

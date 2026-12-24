@@ -99,7 +99,7 @@ Because **OPPO Reno 15c** runs **Android 16 (ColorOS 16)** with a **6.57" 1080p 
 4. **Prevent ColorOS from killing the pill:**
    - **Settings → Apps → App management → Notch Island → Battery usage → Allow background activity** ON and **Auto-launch** ON.
 5. **Calibrate to your hole-punch:**
-   - Tap **Auto-Detect Camera Cutout** (default starts at `108×30dp`, centered for FHD+ hole-punch), then fine-tune sliders if needed.
+   - Tap **Auto-Detect Camera Cutout** (default starts at `126×34dp`, centered like an iPhone pill), then fine-tune sliders if needed.
 6. **Battery saver tip:**
    - Keep **Animated music bars** OFF. Your Reno 15c has an **AMOLED** screen, so the pure `#000000` pill consumes virtually zero display power while idle.
 7. *(Optional)* In **Settings → Notifications & Quick Settings → Live Alerts**, disable any duplicate ColorOS alerts you prefer to see inside Notch Island instead.

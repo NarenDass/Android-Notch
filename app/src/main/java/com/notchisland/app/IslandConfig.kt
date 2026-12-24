@@ -20,11 +20,11 @@ data class IslandConfig(
     val showCharging: Boolean = true,
     val hideInLandscape: Boolean = true,
     val enableMediaBarsAnimation: Boolean = false, // Off by default for lowest battery usage
-    val widthDp: Int = 108,
-    val heightDp: Int = 30,
+    val widthDp: Int = 126,
+    val heightDp: Int = 34,
     val offsetXDp: Int = 0,
-    val offsetYDp: Int = 10,
-    val cornerRadiusDp: Int = 15
+    val offsetYDp: Int = 8,
+    val cornerRadiusDp: Int = 17
 ) {
     fun widthPx(context: Context): Int = dpToPx(context, widthDp)
     fun heightPx(context: Context): Int = dpToPx(context, heightDp)
@@ -63,11 +63,11 @@ data class IslandConfig(
                 showCharging = p.getBoolean(KEY_CHARGING, true),
                 hideInLandscape = p.getBoolean(KEY_HIDE_LANDSCAPE, true),
                 enableMediaBarsAnimation = p.getBoolean(KEY_MEDIA_BARS, false),
-                widthDp = p.getInt(KEY_WIDTH, 108),
-                heightDp = p.getInt(KEY_HEIGHT, 30),
+                widthDp = p.getInt(KEY_WIDTH, 126),
+                heightDp = p.getInt(KEY_HEIGHT, 34),
                 offsetXDp = p.getInt(KEY_OFFSET_X, 0),
-                offsetYDp = p.getInt(KEY_OFFSET_Y, 10),
-                cornerRadiusDp = p.getInt(KEY_RADIUS, 15)
+                offsetYDp = p.getInt(KEY_OFFSET_Y, 8),
+                cornerRadiusDp = p.getInt(KEY_RADIUS, 17)
             )
         }
 
