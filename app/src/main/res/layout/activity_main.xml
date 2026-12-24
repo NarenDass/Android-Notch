@@ -72,11 +72,31 @@
                     android:textColor="@color/text_primary"
                     android:textSize="14sp" />
 
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchHideMedia"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:checked="true"
+                    android:text="Auto-hide while music/media plays (no double notch)"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/switchHideOngoing"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:checked="true"
+                    android:text="Auto-hide for calls, timers &amp; Live Alerts"
+                    android:textColor="@color/text_primary"
+                    android:textSize="14sp" />
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="All taps pass straight through to your phone's built-in Live Alerts. No notification access, no animations, no internet."
+                    android:text="Shows your black cutout when idle, and steps aside whenever ColorOS 17 Live Alerts (music, calls, timers) activates — always 1 clean notch."
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -112,6 +132,14 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
                     android:text="Grant Display Over Other Apps" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnGrantNotification"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="Enable Auto-Hide During Music/Alerts" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnGrantAccessibility"

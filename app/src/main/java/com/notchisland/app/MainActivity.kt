@@ -11,6 +11,7 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.google.android.material.slider.Slider
 import com.notchisland.app.databinding.ActivityMainBinding
@@ -55,25 +56,19 @@ class MainActivity : AppCompatActivity() {
                 Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.parse("package:$packageName")
             )
-            startActivity(intent)
+            openSafely(intent)
+        }
+
+        binding.btnGrantNotification.setOnClickListener {
+            openSafely(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
         }
 
         binding.btnGrantAccessibility.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            openSafely(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
         }
 
         binding.btnBatterySettings.setOnClickListener {
-            val intent = Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
-            try {
-                startActivity(intent)
-            } catch (_: Exception) {
-                startActivity(
-                    Intent(
-                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
-                        Uri.parse("package:$packageName")
-                    )
-                )
-            }
+            openSafely(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         }
 
         binding.btnAutoDetectCutout.setOnClickListener {
@@ -127,6 +122,18 @@ class MainActivity : AppCompatActivity() {
             saveAndSync(restartService = false)
         }
 
+        binding.switchHideMedia.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            config = config.copy(hideWhenMediaPlaying = checked)
+            saveAndSync(restartService = false)
+        }
+
+        binding.switchHideOngoing.setOnCheckedChangeListener { _, checked ->
+            if (updatingUi) return@setOnCheckedChangeListener
+            config = config.copy(hideWhenOngoingAlert = checked)
+            saveAndSync(restartService = false)
+        }
+
         setupSlider(binding.sliderWidth) { value ->
             config = config.copy(widthDp = value)
             binding.labelWidth.text = "Width: ${value}dp"
@@ -166,6 +173,8 @@ class MainActivity : AppCompatActivity() {
         binding.switchEnabled.isChecked = config.enabled
         binding.switchAccessibilityMode.isChecked = config.useAccessibilityOverlay
         binding.switchHideLandscape.isChecked = config.hideInLandscape
+        binding.switchHideMedia.isChecked = config.hideWhenMediaPlaying
+        binding.switchHideOngoing.isChecked = config.hideWhenOngoingAlert
 
         binding.sliderWidth.value = config.widthDp.toFloat().coerceIn(72f, 220f)
         binding.labelWidth.text = "Width: ${config.widthDp}dp"
@@ -186,16 +195,36 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshPermissionStatus() {
         val overlayOk = Settings.canDrawOverlays(this)
+        val notifOk = NotificationManagerCompat.getEnabledListenerPackages(this)
+            .contains(packageName)
         val a11yOk = IslandEventBus.isAccessibilityOverlayActive
         val pm = getSystemService(POWER_SERVICE) as PowerManager
         val batteryOk = pm.isIgnoringBatteryOptimizations(packageName)
 
         binding.btnGrantOverlay.text =
             if (overlayOk) "Overlay Permission: Granted" else "Grant Display Over Other Apps"
+        binding.btnGrantNotification.text =
+            if (notifOk) "Auto-Hide Access: Active (1 Notch Only)" else "Enable Auto-Hide During Music/Alerts"
         binding.btnGrantAccessibility.text =
             if (a11yOk) "Accessibility Overlay: Active" else "Enable Accessibility Overlay (Optional)"
         binding.btnBatterySettings.text =
             if (batteryOk) "Battery Optimization: Unrestricted" else "Keep Alive (Battery Settings)"
+    }
+
+    private fun openSafely(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:$packageName")
+                    )
+                )
+            } catch (_: Exception) {
+            }
+        }
     }
 
     private fun saveAndSync(restartService: Boolean = true) {

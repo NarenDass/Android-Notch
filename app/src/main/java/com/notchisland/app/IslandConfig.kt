@@ -8,13 +8,15 @@ import android.view.WindowInsets
 import kotlin.math.roundToInt
 
 /**
- * Persistent cutout-pill calibration stored in SharedPreferences.
+ * Persistent cutout-pill calibration and smart auto-hide settings.
  * All dimensions are stored in dp so alignment survives display scaling changes.
  */
 data class IslandConfig(
     val enabled: Boolean = true,
     val useAccessibilityOverlay: Boolean = false,
     val hideInLandscape: Boolean = true,
+    val hideWhenMediaPlaying: Boolean = true,
+    val hideWhenOngoingAlert: Boolean = true,
     val widthDp: Int = 112,
     val heightDp: Int = 34,
     val offsetXDp: Int = 0,
@@ -33,6 +35,8 @@ data class IslandConfig(
         private const val KEY_ENABLED = "enabled"
         private const val KEY_USE_A11Y = "use_accessibility_overlay"
         private const val KEY_HIDE_LANDSCAPE = "hide_in_landscape"
+        private const val KEY_HIDE_MEDIA = "hide_when_media_playing"
+        private const val KEY_HIDE_ONGOING = "hide_when_ongoing_alert"
         private const val KEY_WIDTH = "width_dp"
         private const val KEY_HEIGHT = "height_dp"
         private const val KEY_OFFSET_X = "offset_x_dp"
@@ -48,6 +52,8 @@ data class IslandConfig(
                 enabled = p.getBoolean(KEY_ENABLED, true),
                 useAccessibilityOverlay = p.getBoolean(KEY_USE_A11Y, false),
                 hideInLandscape = p.getBoolean(KEY_HIDE_LANDSCAPE, true),
+                hideWhenMediaPlaying = p.getBoolean(KEY_HIDE_MEDIA, true),
+                hideWhenOngoingAlert = p.getBoolean(KEY_HIDE_ONGOING, true),
                 widthDp = p.getInt(KEY_WIDTH, 112),
                 heightDp = p.getInt(KEY_HEIGHT, 34),
                 offsetXDp = p.getInt(KEY_OFFSET_X, 0),
@@ -61,6 +67,8 @@ data class IslandConfig(
                 .putBoolean(KEY_ENABLED, config.enabled)
                 .putBoolean(KEY_USE_A11Y, config.useAccessibilityOverlay)
                 .putBoolean(KEY_HIDE_LANDSCAPE, config.hideInLandscape)
+                .putBoolean(KEY_HIDE_MEDIA, config.hideWhenMediaPlaying)
+                .putBoolean(KEY_HIDE_ONGOING, config.hideWhenOngoingAlert)
                 .putInt(KEY_WIDTH, config.widthDp)
                 .putInt(KEY_HEIGHT, config.heightDp)
                 .putInt(KEY_OFFSET_X, config.offsetXDp)
@@ -72,7 +80,8 @@ data class IslandConfig(
 
         /**
          * Reads the hardware camera cutout via WindowInsets.displayCutout (API 28+)
-         * and returns centered iPhone-style pill dimensions around the camera hole.
+         * and returns pill dimensions centered both horizontally AND vertically
+         * over the physical camera hole (so it never hangs below as a second notch).
          */
         fun detectFromCutout(context: Context, insets: WindowInsets?): IslandConfig? {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P || insets == null) return null
@@ -88,14 +97,19 @@ data class IslandConfig(
             val dm = context.resources.displayMetrics
             val screenCenterX = dm.widthPixels / 2f
             val cutoutCenterX = topRect.exactCenterX()
+            val cutoutCenterY = topRect.exactCenterY()
 
-            // Expand symmetrically around the hole-punch so it looks like a pill cutout.
+            // Expand symmetrically around the hole-punch so it reads as a sleek iPhone pill.
             val paddedWidthPx = topRect.width() + dpToPx(context, 60)
             val widthDp = pxToDp(context, paddedWidthPx).coerceIn(72, 220)
-            val heightDp = pxToDp(context, topRect.height()).coerceIn(24, 56)
+            val heightDp = pxToDp(context, topRect.height() + dpToPx(context, 6)).coerceIn(24, 56)
+            val heightPx = dpToPx(context, heightDp)
+
             val offsetXDp = pxToDp(context, (cutoutCenterX - screenCenterX).roundToInt())
                 .coerceIn(-160, 160)
-            val offsetYDp = pxToDp(context, topRect.top).coerceIn(0, 60)
+            // Center vertically directly over the hole-punch center.
+            val offsetYDp = pxToDp(context, (cutoutCenterY - heightPx / 2f).roundToInt())
+                .coerceIn(0, 60)
             val radiusDp = (heightDp / 2).coerceIn(10, 32)
 
             return load(context).copy(

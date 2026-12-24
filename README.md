@@ -61,5 +61,5 @@ notch android/
      2. Open **Settings → Apps → App management → Notch Island → ⋮ → Allow restricted settings** and confirm your PIN/fingerprint.
      3. Return to Accessibility, enable **Notch Island Overlay**, then toggle **Use Accessibility Overlay** ON in Notch Island.
    - Tap **Keep Alive (Battery Settings)** and allow background activity / auto-launch on ColorOS 17.
-3. Tap **Auto-Detect Camera Cutout** (starts at `112×34dp`, centered around the hole-punch), then fine-tune sliders if needed.
-4. No **Notification Access** permission is required!
+3. Tap **Enable Auto-Hide During Music/Alerts** → allow **Notch Island Live Alert Auto-Hide** (uses zero message reading/decoding—only checks whether music, calls, or timers are active so our cutout hides and ColorOS 17 Live Alerts shows alone with **never two notches**!).
+4. Tap **Auto-Detect Camera Cutout** (centers both horizontally and vertically over the hole-punch), then fine-tune sliders if needed.

@@ -34,6 +34,8 @@ class IslandOverlayController(
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private var config: IslandConfig = IslandConfig.load(context)
+    private var mediaPlaying: Boolean = IslandEventBus.isMediaPlaying
+    private var ongoingAlertActive: Boolean = IslandEventBus.isOngoingAlertActive
     private var isAttached = false
 
     private val pillShape = GradientDrawable().apply {
@@ -121,6 +123,14 @@ class IslandOverlayController(
         }
     }
 
+    override fun onNativeAlertStateChanged(mediaPlaying: Boolean, ongoingAlertActive: Boolean) {
+        mainHandler.post {
+            this.mediaPlaying = mediaPlaying
+            this.ongoingAlertActive = ongoingAlertActive
+            applyGeometry()
+        }
+    }
+
     private fun applyValues() {
         layoutParams.width = config.widthPx(context)
         layoutParams.height = config.heightPx(context)
@@ -134,7 +144,12 @@ class IslandOverlayController(
 
         val isLandscape =
             context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val visible = config.enabled && !(config.hideInLandscape && isLandscape)
+        val hideForMedia = config.hideWhenMediaPlaying && mediaPlaying
+        val hideForOngoing = config.hideWhenOngoingAlert && ongoingAlertActive
+        val visible = config.enabled &&
+            !(config.hideInLandscape && isLandscape) &&
+            !hideForMedia &&
+            !hideForOngoing
         pillView.visibility = if (visible) View.VISIBLE else View.GONE
         if (!visible) return
 
