@@ -52,9 +52,9 @@ jobs:
           tag_name: latest
           name: Notch Island APK (Latest Build)
           body: |
-            Direct APK download for Android (tuned for **OPPO Reno 15c / ColorOS 16**).
+            Direct APK download for Android (tuned for **OPPO Reno 15c / ColorOS 17 / Android 17**).
 
             Download `NotchIsland-debug.apk` directly on your phone and tap to install.
-            See README.md for the one-time **Allow restricted settings** & battery steps on ColorOS 16.
+            See README.md for the one-time **Allow restricted settings** & battery steps on ColorOS 17.
           files: NotchIsland-debug.apk
           make_latest: "true"

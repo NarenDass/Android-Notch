@@ -19,7 +19,7 @@ import androidx.core.content.ContextCompat
 /**
  * Ultra-lightweight pure-black (#000000) cutout pill overlay.
  *
- * Designed specifically to pair with ColorOS 16 / built-in Live Alerts:
+ * Designed specifically to pair with ColorOS 17 / built-in Live Alerts:
  * - Zero notification/media listeners, zero animations, zero timers, zero redraws.
  * - Pure #000000 AMOLED pixels consume virtually zero display power.
  * - FLAG_NOT_TOUCHABLE passes every tap straight through to built-in Live Alerts underneath.

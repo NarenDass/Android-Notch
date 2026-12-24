@@ -1,6 +1,6 @@
 # Notch Island (Android Always-On Cutout Pill)
 
-A minimal, near-zero-battery always-on `#000000` iPhone-style cutout pill designed to sit **seamlessly alongside your phone's built-in Live Alerts** (such as **ColorOS 16 Live Alerts** on **OPPO Reno 15c**).
+A minimal, near-zero-battery always-on `#000000` iPhone-style cutout pill designed to sit **seamlessly alongside your phone's built-in Live Alerts** (such as **ColorOS 17 / Android 17** on **OPPO Reno 15c**).
 
 ## Why It Uses Almost Zero Battery
 
@@ -51,14 +51,15 @@ notch android/
 - **Direct phone download:** **Releases → `latest` → `NotchIsland-debug.apk`** (no unzip needed).
 - **Backup artifact:** **Actions → Build Android APK → Artifacts**.
 
-## Phone Setup (OPPO Reno 15c / ColorOS 16)
+## Phone Setup (OPPO Reno 15c / ColorOS 17 / Android 17)
 
 1. Download and install `NotchIsland-debug.apk` from **Releases → `latest`**.
-2. *(Android 16 sideloaded APK step, only if using Accessibility mode)*:
-   - **Settings → Apps → App management → Notch Island → ⋮ → Allow restricted settings**.
-3. Open **Notch Island**:
+2. Open **Notch Island**:
    - Tap **Grant Display Over Other Apps** and allow it.
-   - *(Recommended so the pill covers the status bar & lock screen)* Tap **Enable Accessibility Overlay (Optional)** → enable **Notch Island Overlay** → toggle **Use Accessibility Overlay** ON.
-   - Tap **Keep Alive (Battery Settings)** and allow background activity / auto-launch on ColorOS 16.
-4. Tap **Auto-Detect Camera Cutout** (starts at `112×34dp`, centered around the hole-punch), then fine-tune sliders so ColorOS Live Alerts peek cleanly left & right of the cutout.
-5. No **Notification Access** permission is required!
+   - *(Recommended so the pill covers the status bar & lock screen)*:
+     1. Tap **Enable Accessibility Overlay (Optional)** and try toggling **Notch Island Overlay** ON once (if blocked by *Restricted setting*, tap **OK** first so the override unlocks).
+     2. Open **Settings → Apps → App management → Notch Island → ⋮ → Allow restricted settings** and confirm your PIN/fingerprint.
+     3. Return to Accessibility, enable **Notch Island Overlay**, then toggle **Use Accessibility Overlay** ON in Notch Island.
+   - Tap **Keep Alive (Battery Settings)** and allow background activity / auto-launch on ColorOS 17.
+3. Tap **Auto-Detect Camera Cutout** (starts at `112×34dp`, centered around the hole-punch), then fine-tune sliders if needed.
+4. No **Notification Access** permission is required!
